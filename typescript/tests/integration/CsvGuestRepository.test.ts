@@ -40,9 +40,33 @@ describe('CsvGuestRepository', () => {
     expect(guests).toEqual([new Guest('Alice', 'HEARTY', false), new Guest('Bob', 'LIGHT', true)]);
   });
 
-  it.todo("retrouve un convive après l'avoir enregistré");
+  it("retrouve un convive après l'avoir enregistré", () => {
+    const repository = new CsvGuestRepository(file);
+    const alice = new Guest('Alice', 'HEARTY', false);
 
-  it.todo("conserve l'ordre d'inscription de plusieurs convives");
+    repository.save(alice);
 
-  it.todo("écrit l'en-tête CSV en première ligne d'un nouveau fichier");
+    expect(repository.findAll()).toEqual([alice]);
+  });
+
+  it("conserve l'ordre d'inscription de plusieurs convives", () => {
+    const repository = new CsvGuestRepository(file);
+    const alice = new Guest('Alice', 'HEARTY', false);
+    const bob = new Guest('Bob', 'LIGHT', true);
+    const chloe = new Guest('Chloé', 'NORMAL', false);
+
+    repository.save(alice);
+    repository.save(bob);
+    repository.save(chloe);
+
+    expect(repository.findAll()).toEqual([alice, bob, chloe]);
+  });
+
+  it("écrit l'en-tête CSV en première ligne d'un nouveau fichier", () => {
+    const repository = new CsvGuestRepository(file);
+
+    repository.save(new Guest('Alice', 'HEARTY', false));
+
+    expect(readFileSync(file, 'utf8')).toBe('name;appetite;vegetarian\nAlice;HEARTY;false\n');
+  });
 });

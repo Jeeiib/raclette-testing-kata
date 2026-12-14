@@ -3,6 +3,8 @@
 
 mod common;
 
+use std::fs;
+
 use raclette::{Appetite, CsvGuestRepository, Guest, GuestRepository};
 use tempfile::tempdir;
 
@@ -37,22 +39,41 @@ fn lit_les_convives_d_un_fichier_existant() {
 }
 
 #[test]
-#[ignore = "à écrire"]
 fn retrouve_un_convive_apres_l_avoir_enregistre() {
-    // À vous de jouer !
-    todo!("test à écrire");
+    let dir = tempdir().unwrap();
+    let repository = CsvGuestRepository::new(dir.path().join("guests.csv"));
+    let alice = Guest::new("Alice", Appetite::Hearty, false).unwrap();
+
+    repository.save(&alice).unwrap();
+
+    assert_eq!(repository.find_all().unwrap(), vec![alice]);
 }
 
 #[test]
-#[ignore = "à écrire"]
 fn conserve_l_ordre_d_inscription_de_plusieurs_convives() {
-    // À vous de jouer !
-    todo!("test à écrire");
+    let dir = tempdir().unwrap();
+    let repository = CsvGuestRepository::new(dir.path().join("guests.csv"));
+    let alice = Guest::new("Alice", Appetite::Hearty, false).unwrap();
+    let bob = Guest::new("Bob", Appetite::Light, true).unwrap();
+    let chloe = Guest::new("Chloé", Appetite::Normal, false).unwrap();
+
+    repository.save(&alice).unwrap();
+    repository.save(&bob).unwrap();
+    repository.save(&chloe).unwrap();
+
+    assert_eq!(repository.find_all().unwrap(), vec![alice, bob, chloe]);
 }
 
 #[test]
-#[ignore = "à écrire"]
 fn ecrit_l_en_tete_csv_en_premiere_ligne_d_un_nouveau_fichier() {
-    // À vous de jouer !
-    todo!("test à écrire");
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("guests.csv");
+    let repository = CsvGuestRepository::new(&file);
+
+    repository.save(&Guest::new("Alice", Appetite::Hearty, false).unwrap()).unwrap();
+
+    assert_eq!(
+        fs::read_to_string(&file).unwrap(),
+        "name;appetite;vegetarian\nAlice;HEARTY;false\n"
+    );
 }

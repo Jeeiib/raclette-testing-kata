@@ -1,6 +1,6 @@
 mod common;
 
-use raclette::{CheesePriceProvider, CsvCheeseCatalog};
+use raclette::{CheesePriceProvider, CsvCheeseCatalog, RacletteError};
 use tempfile::{tempdir, TempDir};
 
 /// Crée un catalogue à partir d'un vrai fichier CSV. Le `TempDir` doit rester en vie
@@ -19,15 +19,20 @@ fn lit_le_prix_d_un_fromage_du_catalogue() {
 }
 
 #[test]
-#[ignore = "à écrire"]
 fn signale_un_fromage_absent_du_catalogue() {
-    // À vous de jouer !
-    todo!("test à écrire");
+    let (_dir, catalog) = catalog();
+
+    let result = catalog.price_per_kg_in_cents("emmental");
+
+    assert!(matches!(result, Err(RacletteError::UnknownCheese(_))));
 }
 
 #[test]
-#[ignore = "à écrire"]
 fn echoue_quand_le_fichier_du_catalogue_n_existe_pas() {
-    // À vous de jouer !
-    todo!("test à écrire");
+    let dir = tempdir().unwrap();
+    let missing = CsvCheeseCatalog::new(dir.path().join("missing.csv"));
+
+    let result = missing.price_per_kg_in_cents("raclette-savoie");
+
+    assert!(matches!(result, Err(RacletteError::Io(_))));
 }

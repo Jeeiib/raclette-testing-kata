@@ -20,15 +20,37 @@ describe('PriceCalculator', () => {
     expect(cost).toBe(2490);
   });
 
-  it.todo('arrondit le prix au centime le plus proche');
+  it('arrondit le prix au centime le plus proche', () => {
+    // 150 g × 24,90 €/kg = 3,735 € → 3,74 €
+    expect(calculator.cheeseCost('raclette-savoie', 150)).toBe(374);
+  });
 
-  it.todo("n'applique pas de remise en dessous de 2 kg");
+  it("n'applique pas de remise en dessous de 2 kg", () => {
+    expect(calculator.cheeseCost('raclette-savoie', 1900)).toBe(4731);
+  });
 
-  it.todo('applique 10 % de remise à partir de 2 kg');
+  it('applique 10 % de remise à partir de 2 kg', () => {
+    // 49,80 € - 4,98 €
+    expect(calculator.cheeseCost('raclette-savoie', 2000)).toBe(4482);
+  });
 
-  it.todo('arrondit la remise au centime inférieur');
+  it('arrondit la remise au centime inférieur', () => {
+    // 52,29 € - 5,22 € (5,229 € arrondi au centime inférieur)
+    expect(calculator.cheeseCost('raclette-savoie', 2100)).toBe(4707);
+  });
 
-  it.todo('refuse une quantité négative');
+  it('refuse une quantité négative', () => {
+    expect(() => calculator.cheeseCost('raclette-savoie', -100)).toThrow(RangeError);
+  });
 
-  it.todo("laisse remonter l'erreur quand le fromage est inconnu");
+  it("laisse remonter l'erreur quand le fromage est inconnu", () => {
+    const unknownCheeseStub: CheesePriceProvider = {
+      pricePerKgInCents: (cheese) => {
+        throw new UnknownCheeseError(cheese);
+      },
+    };
+    const calculatorWithoutCheese = new PriceCalculator(unknownCheeseStub);
+
+    expect(() => calculatorWithoutCheese.cheeseCost('emmental', 1000)).toThrow(UnknownCheeseError);
+  });
 });

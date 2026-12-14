@@ -60,15 +60,25 @@ final class RaclettePartyPlannerTest extends TestCase
     #[TestDox("inscrit des convives puis prépare le plan de la soirée")]
     public function registersGuestsThenPlansTheParty(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $planner = new RaclettePartyPlanner(new CsvGuestRepository($this->guestsFile), $this->catalog);
+
+        $planner->registerGuest(new Guest('Alice', Appetite::HEARTY, false));
+        $planner->registerGuest(new Guest('Bob', Appetite::LIGHT, true));
+        $planner->registerGuest(new Guest('Chloé', Appetite::NORMAL, false));
+        $plan = $planner->plan('raclette-savoie');
+
+        self::assertEquals(new PartyPlan(3, new ShoppingList(700, 750, 300, 1), 1743), $plan);
     }
 
     #[Test]
     #[TestDox("refuse un convive déjà inscrit dans le fichier")]
     public function rejectsAGuestAlreadyInTheFile(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $planner = new RaclettePartyPlanner(new CsvGuestRepository($this->guestsFile), $this->catalog);
+        $planner->registerGuest(new Guest('Alice', Appetite::HEARTY, false));
+
+        $this->expectException(DuplicateGuestException::class);
+
+        $planner->registerGuest(new Guest('alice', Appetite::LIGHT, true));
     }
 }

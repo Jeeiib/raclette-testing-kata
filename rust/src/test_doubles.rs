@@ -1,7 +1,5 @@
 //! Doublures de test partagées par les tests unitaires.
 
-#![allow(dead_code)]
-
 use std::cell::RefCell;
 
 use crate::{CheesePriceProvider, Guest, GuestRepository, RacletteError};

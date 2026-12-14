@@ -48,7 +48,25 @@ describe('RaclettePartyPlanner (intégration)', () => {
     });
   });
 
-  it.todo('inscrit des convives puis prépare le plan de la soirée');
+  it('inscrit des convives puis prépare le plan de la soirée', () => {
+    const planner = new RaclettePartyPlanner(new CsvGuestRepository(guestsFile), catalog);
 
-  it.todo('refuse un convive déjà inscrit dans le fichier');
+    planner.registerGuest(new Guest('Alice', 'HEARTY', false));
+    planner.registerGuest(new Guest('Bob', 'LIGHT', true));
+    planner.registerGuest(new Guest('Chloé', 'NORMAL', false));
+    const plan = planner.plan('raclette-savoie');
+
+    expect(plan).toEqual({
+      guestCount: 3,
+      shoppingList: { cheeseGrams: 700, potatoGrams: 750, charcuterieGrams: 300, pickleJars: 1 },
+      cheeseCostInCents: 1743,
+    });
+  });
+
+  it('refuse un convive déjà inscrit dans le fichier', () => {
+    const planner = new RaclettePartyPlanner(new CsvGuestRepository(guestsFile), catalog);
+    planner.registerGuest(new Guest('Alice', 'HEARTY', false));
+
+    expect(() => planner.registerGuest(new Guest('alice', 'LIGHT', true))).toThrow(DuplicateGuestError);
+  });
 });

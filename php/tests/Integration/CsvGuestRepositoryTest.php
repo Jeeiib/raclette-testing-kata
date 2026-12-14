@@ -50,23 +50,39 @@ final class CsvGuestRepositoryTest extends TestCase
     #[TestDox("retrouve un convive après l'avoir enregistré")]
     public function findsASavedGuest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $repository = new CsvGuestRepository($this->tempDir . '/guests.csv');
+        $alice = new Guest('Alice', Appetite::HEARTY, false);
+
+        $repository->save($alice);
+
+        self::assertEquals([$alice], $repository->findAll());
     }
 
     #[Test]
     #[TestDox("conserve l'ordre d'inscription de plusieurs convives")]
     public function keepsTheRegistrationOrder(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $repository = new CsvGuestRepository($this->tempDir . '/guests.csv');
+        $alice = new Guest('Alice', Appetite::HEARTY, false);
+        $bob = new Guest('Bob', Appetite::LIGHT, true);
+        $chloe = new Guest('Chloé', Appetite::NORMAL, false);
+
+        $repository->save($alice);
+        $repository->save($bob);
+        $repository->save($chloe);
+
+        self::assertEquals([$alice, $bob, $chloe], $repository->findAll());
     }
 
     #[Test]
     #[TestDox("écrit l'en-tête CSV en première ligne d'un nouveau fichier")]
     public function writesTheHeaderInANewFile(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $file = $this->tempDir . '/guests.csv';
+        $repository = new CsvGuestRepository($file);
+
+        $repository->save(new Guest('Alice', Appetite::HEARTY, false));
+
+        self::assertSame("name;appetite;vegetarian\nAlice;HEARTY;false\n", file_get_contents($file));
     }
 }

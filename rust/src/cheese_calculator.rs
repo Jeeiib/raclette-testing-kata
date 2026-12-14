@@ -46,23 +46,27 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn arrondit_a_la_centaine_de_grammes_superieure() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let guests = vec![guest("Alice", Appetite::Light)];
+
+        assert_eq!(CheeseCalculator::new().cheese_for(&guests), 200);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn additionne_les_portions_de_tous_les_convives() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let guests = vec![
+            guest("Alice", Appetite::Light),
+            guest("Bob", Appetite::Normal),
+            guest("Chloé", Appetite::Hearty),
+        ];
+
+        assert_eq!(CheeseCalculator::new().cheese_for(&guests), 700);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn n_arrondit_pas_un_total_deja_multiple_de_100_g() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let guests = vec![guest("Alice", Appetite::Normal), guest("Bob", Appetite::Hearty)];
+
+        assert_eq!(CheeseCalculator::new().cheese_for(&guests), 500);
     }
 }

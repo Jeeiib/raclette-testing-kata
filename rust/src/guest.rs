@@ -57,16 +57,16 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_nom_vide() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let result = Guest::new("", Appetite::Normal, false);
+
+        assert!(matches!(result, Err(RacletteError::InvalidGuest(_))));
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_nom_compose_uniquement_d_espaces() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let result = Guest::new("   ", Appetite::Normal, false);
+
+        assert!(matches!(result, Err(RacletteError::InvalidGuest(_))));
     }
 }

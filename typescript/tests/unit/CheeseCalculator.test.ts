@@ -20,9 +20,23 @@ describe('CheeseCalculator', () => {
     expect(calculator.cheeseFor([])).toBe(0);
   });
 
-  it.todo('arrondit à la centaine de grammes supérieure');
+  it('arrondit à la centaine de grammes supérieure', () => {
+    expect(calculator.cheeseFor([new Guest('Alice', 'LIGHT', false)])).toBe(200);
+  });
 
-  it.todo('additionne les portions de tous les convives');
+  it('additionne les portions de tous les convives', () => {
+    const guests = [
+      new Guest('Alice', 'LIGHT', false),
+      new Guest('Bob', 'NORMAL', false),
+      new Guest('Chloé', 'HEARTY', false),
+    ];
 
-  it.todo("n'arrondit pas un total déjà multiple de 100 g");
+    expect(calculator.cheeseFor(guests)).toBe(700);
+  });
+
+  it("n'arrondit pas un total déjà multiple de 100 g", () => {
+    const guests = [new Guest('Alice', 'NORMAL', false), new Guest('Bob', 'HEARTY', false)];
+
+    expect(calculator.cheeseFor(guests)).toBe(500);
+  });
 });

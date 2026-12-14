@@ -43,6 +43,9 @@ public class CsvGuestRepository implements GuestRepository {
     public void save(Guest guest) {
         String line = guest.name() + ";" + guest.appetite() + ";" + guest.vegetarian() + "\n";
         try {
+            if (!Files.exists(file)) {
+                Files.writeString(file, HEADER + "\n");
+            }
             Files.writeString(file, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             throw new UncheckedIOException(e);

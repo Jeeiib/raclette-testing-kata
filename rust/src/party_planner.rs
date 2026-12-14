@@ -100,10 +100,13 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_de_preparer_une_soiree_sans_convive() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let guests = InMemoryGuestRepository::default();
+        let planner = RaclettePartyPlanner::new(&guests, &STUB_PRICE_2490);
+
+        let result = planner.plan("raclette-savoie");
+
+        assert!(matches!(result, Err(RacletteError::NoGuests)));
     }
 
     #[test]
@@ -121,9 +124,14 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_convive_deja_inscrit_sans_tenir_compte_de_la_casse() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        let guests =
+            InMemoryGuestRepository::with(vec![Guest::new("Alice", Appetite::Hearty, false).unwrap()]);
+        let planner = RaclettePartyPlanner::new(&guests, &STUB_PRICE_2490);
+
+        let result = planner.register_guest(&Guest::new("alice", Appetite::Light, true).unwrap());
+
+        assert!(matches!(result, Err(RacletteError::DuplicateGuest(_))));
+        assert!(guests.saved().is_empty());
     }
 }

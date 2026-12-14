@@ -55,8 +55,11 @@ final class RaclettePartyPlannerTest extends TestCase
     #[TestDox("refuse de préparer une soirée sans convive")]
     public function noPartyWithoutGuests(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $planner = new RaclettePartyPlanner(new InMemoryGuestRepository(), $this->stubPrice2490);
+
+        $this->expectException(NoGuestsException::class);
+
+        $planner->plan('raclette-savoie');
     }
 
     #[Test]
@@ -78,7 +81,13 @@ final class RaclettePartyPlannerTest extends TestCase
     #[TestDox("refuse un convive déjà inscrit, sans tenir compte de la casse")]
     public function rejectsADuplicateGuest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $guestRepository = $this->createMock(GuestRepository::class);
+        $guestRepository->method('findAll')->willReturn([new Guest('Alice', Appetite::HEARTY, false)]);
+        $guestRepository->expects($this->never())->method('save');
+        $planner = new RaclettePartyPlanner($guestRepository, $this->stubPrice2490);
+
+        $this->expectException(DuplicateGuestException::class);
+
+        $planner->registerGuest(new Guest('alice', Appetite::LIGHT, true));
     }
 }
