@@ -158,8 +158,19 @@ C'est la **pyramide des tests** : une large base de tests unitaires et moins de 
 ## Branche `solution`
 La branche [`solution`](../../tree/solution) contient tous les tests écrits et les trois bugs corrigés. Ne la regardez qu'à la fin !
 
-## Intégration continue
-Chaque langage a son workflow GitHub Actions (`.github/workflows/<langage>.yml`), avec deux étapes séparées : tests unitaires, puis tests d'intégration. Il se déclenche sur les branches autres que `main`, et seulement quand des fichiers de ce langage ont changé.
+## Outillage du dépôt
+
+Ce fork ne travaille que la version **Java** du kata : les quatre workflows d'origine (un par langage) sont remplacés par une CI unique. Il reprend les règles de mon socle ([Jeeiib/socle-web](https://github.com/Jeeiib/socle-web)), adaptées à Java :
+
+- **CI** (`.github/workflows/ci.yml`) : actionlint, puis `mvn verify` dans `java/` (tests unitaires, tests d'intégration, seuil de couverture JaCoCo bloquant, réglé par `couverture.minimum` dans `java/pom.xml`).
+- **Sécurité** (`.github/workflows/security.yml`) : gitleaks sur tout l'historique, Semgrep (`p/java`), CodeQL. Relancé chaque lundi.
+- **Dépendances** : Dependabot (Maven et GitHub Actions), fusion automatique des mineures et correctifs une fois la CI verte.
+- **Branche `main` protégée** (`.github/rulesets/main.json`, appliqué par `scripts/appliquer-ruleset.sh`) : PR obligatoire, squash seul, checks `actionlint` et `tests` requis.
+- **Commits** : Conventional Commits, vérifiés par le hook `commit-msg`. Après un clone, activer les hooks une fois :
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ## Licence
 Ce projet est distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE).

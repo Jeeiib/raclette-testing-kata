@@ -14,6 +14,8 @@
     <junit.version>5.13.4</junit.version>
     <mockito.version>5.20.0</mockito.version>
     <surefire.version>3.5.4</surefire.version>
+    <!-- Seuil de couverture bloquant (lignes). Le socle vise 80 % ; les tests fournis avec le kata en couvrent 76 %. -->
+    <couverture.minimum>0.75</couverture.minimum>
   </properties>
 
   <dependencies>
@@ -53,7 +55,8 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${surefire.version}</version>
         <configuration>
-          <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+          <!-- @{argLine} reprend l'agent JaCoCo posé par prepare-agent -->
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
         </configuration>
       </plugin>
 
@@ -68,6 +71,49 @@
               <goal>integration-test</goal>
               <goal>verify</goal>
             </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Couverture : agent sur les tests unitaires et d'intégration, rapport et seuil en phase verify.
+           Déclaré après Failsafe pour que le rapport inclue les tests d'intégration. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.16</version>
+        <executions>
+          <execution>
+            <id>preparer</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>rapport</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>seuil</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${couverture.minimum}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>

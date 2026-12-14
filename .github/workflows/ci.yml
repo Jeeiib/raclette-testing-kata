@@ -1,0 +1,81 @@
+# CI : analyse des workflows, puis tests Maven avec couverture (shift-left : on casse tôt, sur la PR).
+# Les noms de jobs (actionlint, tests) sont des checks requis par le ruleset de `main` :
+# ne pas les renommer, ne pas les passer en matrice.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+# Moindre privilège : rien par défaut, chaque job déclare ce dont il a besoin.
+permissions: {}
+
+# On annule les exécutions obsolètes sur PR, jamais sur main.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # Binaire officiel vérifié par somme de contrôle : pas d'action tierce de plus.
+      - name: Installer actionlint (checksum vérifié)
+        run: |
+          set -euo pipefail
+          base="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"
+          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "$tarball" "${base}/${tarball}"
+          curl -sSfL -o checksums.txt "${base}/actionlint_${ACTIONLINT_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing checksums.txt
+          tar -xzf "$tarball" actionlint
+      - name: Analyser les workflows
+        run: ./actionlint -color
+
+  tests:
+    name: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # Le kata existe en quatre langages ; ce dépôt ne travaille que la version Java.
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: java/pom.xml
+      # verify = compilation, tests unitaires (Surefire), tests d'intégration (Failsafe),
+      # rapport JaCoCo et seuil de couverture bloquant (voir couverture.minimum dans le pom).
+      - name: Tests et couverture
+        run: mvn -B -ntp verify
+      - name: Résumé de couverture
+        if: always()
+        run: |
+          set -euo pipefail
+          csv=target/site/jacoco/jacoco.csv
+          [ -f "$csv" ] || { echo "Pas de rapport de couverture." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          awk -F, 'NR > 1 { manquees += $8; couvertes += $9 }
+            END { total = manquees + couvertes
+                  printf "### Couverture\n\n%d / %d lignes couvertes (%.1f %%)\n", couvertes, total, (total ? 100 * couvertes / total : 0) }'             "$csv" >> "$GITHUB_STEP_SUMMARY"
