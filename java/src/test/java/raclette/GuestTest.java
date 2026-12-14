@@ -1,6 +1,5 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -8,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class GuestTest {
 
@@ -27,18 +25,20 @@ class GuestTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse un nom vide")
     void rejectsAnEmptyName() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new Guest("", Appetite.NORMAL, false));
+
+        assertEquals("Un convive doit avoir un nom", error.getMessage());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse un nom composé uniquement d'espaces")
     void rejectsABlankName() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new Guest("   ", Appetite.NORMAL, false));
+
+        assertEquals("Un convive doit avoir un nom", error.getMessage());
     }
 }

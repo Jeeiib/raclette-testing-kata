@@ -1,6 +1,5 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -12,7 +11,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests d'intégration : on utilise un vrai fichier, dans un dossier temporaire
@@ -54,26 +52,39 @@ class CsvGuestRepositoryIT {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("retrouve un convive après l'avoir enregistré")
     void findsASavedGuest() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        CsvGuestRepository repository = new CsvGuestRepository(tempDir.resolve("guests.csv"));
+        Guest alice = new Guest("Alice", Appetite.HEARTY, false);
+
+        repository.save(alice);
+
+        assertEquals(List.of(alice), repository.findAll());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("conserve l'ordre d'inscription de plusieurs convives")
     void keepsTheRegistrationOrder() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        CsvGuestRepository repository = new CsvGuestRepository(tempDir.resolve("guests.csv"));
+        Guest alice = new Guest("Alice", Appetite.HEARTY, false);
+        Guest bob = new Guest("Bob", Appetite.LIGHT, true);
+        Guest chloe = new Guest("Chloé", Appetite.NORMAL, false);
+
+        repository.save(alice);
+        repository.save(bob);
+        repository.save(chloe);
+
+        assertEquals(List.of(alice, bob, chloe), repository.findAll());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("écrit l'en-tête CSV en première ligne d'un nouveau fichier")
     void writesTheHeaderInANewFile() throws IOException {
-        // À vous de jouer !
-        fail("Test à écrire");
+        Path file = tempDir.resolve("guests.csv");
+        CsvGuestRepository repository = new CsvGuestRepository(file);
+
+        repository.save(new Guest("Alice", Appetite.HEARTY, false));
+
+        assertEquals(List.of("name;appetite;vegetarian", "Alice;HEARTY;false"), Files.readAllLines(file));
     }
 }

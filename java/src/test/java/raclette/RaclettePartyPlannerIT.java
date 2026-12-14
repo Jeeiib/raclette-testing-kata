@@ -1,7 +1,6 @@
 package raclette;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -12,7 +11,6 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Tests d'intégration : le planificateur est branché sur les vraies implémentations
@@ -59,18 +57,37 @@ class RaclettePartyPlannerIT {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("inscrit des convives puis prépare le plan de la soirée")
     void registersGuestsThenPlansTheParty() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : le fichier des convives n'existe pas encore
+        RaclettePartyPlanner registration = new RaclettePartyPlanner(new CsvGuestRepository(guestsFile), catalog);
+        registration.registerGuest(new Guest("Alice", Appetite.HEARTY, false));
+        registration.registerGuest(new Guest("Bob", Appetite.LIGHT, true));
+
+        // Act : un nouveau planificateur relit le fichier, preuve que les inscriptions sont sur le disque
+        PartyPlan plan = new RaclettePartyPlanner(new CsvGuestRepository(guestsFile), catalog)
+                .plan("raclette-savoie");
+
+        // Assert : 450 g -> 500 g de fromage ; 500 g à 24,90 €/kg = 1245 centimes
+        assertEquals(new PartyPlan(2, new ShoppingList(500, 500, 150, 1), 1245), plan);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse un convive déjà inscrit dans le fichier")
-    void rejectsAGuestAlreadyInTheFile() {
-        // À vous de jouer !
-        fail("Test à écrire");
+    void rejectsAGuestAlreadyInTheFile() throws IOException {
+        // Arrange
+        String content = """
+                name;appetite;vegetarian
+                Alice;HEARTY;false
+                """;
+        Files.writeString(guestsFile, content);
+        RaclettePartyPlanner planner = new RaclettePartyPlanner(new CsvGuestRepository(guestsFile), catalog);
+
+        // Act
+        assertThrows(DuplicateGuestException.class,
+                () -> planner.registerGuest(new Guest("ALICE", Appetite.LIGHT, true)));
+
+        // Assert : le fichier n'a pas bougé
+        assertEquals(content, Files.readString(guestsFile));
     }
 }
