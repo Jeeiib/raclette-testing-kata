@@ -1,0 +1,33 @@
+{
+    "name": "foreach-academy/php-raclette-testing-kata",
+    "description": "Kata d'initiation aux tests unitaires et d'intégration autour de la raclette (PHP)",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Raclette\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Raclette\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        },
+        "sort-packages": true
+    }
+}

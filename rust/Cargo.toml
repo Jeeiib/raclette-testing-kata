@@ -1,0 +1,13 @@
+[package]
+name = "raclette-testing-kata"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "raclette"
+path = "src/lib.rs"
+
+[dev-dependencies]
+# Dossiers temporaires pour les tests d'intégration (supprimés automatiquement).
+tempfile = "3"
