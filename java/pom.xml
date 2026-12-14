@@ -14,8 +14,8 @@
     <junit.version>5.13.4</junit.version>
     <mockito.version>5.20.0</mockito.version>
     <surefire.version>3.5.4</surefire.version>
-    <!-- Seuil de couverture bloquant (lignes). Le socle vise 80 % ; les tests fournis avec le kata en couvrent 76 %. -->
-    <couverture.minimum>0.75</couverture.minimum>
+    <!-- Seuil de couverture bloquant (lignes), comme le socle -->
+    <couverture.minimum>0.80</couverture.minimum>
   </properties>
 
   <dependencies>
