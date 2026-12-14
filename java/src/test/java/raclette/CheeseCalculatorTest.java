@@ -1,13 +1,11 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class CheeseCalculatorTest {
 
@@ -33,26 +31,32 @@ class CheeseCalculatorTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("arrondit à la centaine de grammes supérieure")
     void roundsUpToTheNextHundredGrams() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // 150 g -> 200 g (ni tronqué à 100 g, ni laissé à 150 g)
+        List<Guest> guests = List.of(new Guest("Alice", Appetite.LIGHT, false));
+
+        assertEquals(200, calculator.cheeseFor(guests));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("additionne les portions de tous les convives")
     void addsUpEveryPortion() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // 200 g + 300 g = 500 g, déjà rond : seul le cumul est testé
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.NORMAL, false),
+                new Guest("Bob", Appetite.HEARTY, false)
+        );
+
+        assertEquals(500, calculator.cheeseFor(guests));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("n'arrondit pas un total déjà multiple de 100 g")
     void keepsAnExactHundred() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // 300 g reste 300 g : l'arrondi ne doit pas ajouter une tranche de trop
+        List<Guest> guests = List.of(new Guest("Alice", Appetite.HEARTY, false));
+
+        assertEquals(300, calculator.cheeseFor(guests));
     }
 }

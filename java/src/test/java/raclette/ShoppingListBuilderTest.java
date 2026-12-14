@@ -1,6 +1,5 @@
 package raclette;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -8,7 +7,6 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class ShoppingListBuilderTest {
 
@@ -33,43 +31,42 @@ class ShoppingListBuilderTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("prévoit 250 g de pommes de terre par convive")
     void potatoesForEveryGuest() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        ShoppingList list = builder.build(guests(3));
+
+        assertEquals(750, list.potatoGrams());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("ne prévoit pas de charcuterie pour les végétariens")
     void noCharcuterieForVegetarians() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // 2 végétariens et 1 mangeur de viande : seul ce dernier compte
+        List<Guest> guests = List.of(
+                new Guest("Alice", Appetite.NORMAL, true),
+                new Guest("Bob", Appetite.NORMAL, true),
+                new Guest("Chloé", Appetite.NORMAL, false)
+        );
+
+        assertEquals(150, builder.build(guests).charcuterieGrams());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("prévoit un bocal de cornichons même pour un convive seul")
     void oneJarForASingleGuest() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertEquals(1, builder.build(guests(1)).pickleJars());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("prévoit un bocal de cornichons de plus dès le 5e convive")
     void anExtraJarFromTheFifthGuest() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertEquals(2, builder.build(guests(5)).pickleJars());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("prévoit une liste vide quand il n'y a aucun convive")
     void emptyListWithoutGuests() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertEquals(new ShoppingList(0, 0, 0, 0), builder.build(List.of()));
     }
 
     private static List<Guest> guests(int count) {

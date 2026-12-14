@@ -1,7 +1,6 @@
 package raclette;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -9,11 +8,12 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 class CsvCheeseCatalogIT {
 
@@ -40,18 +40,22 @@ class CsvCheeseCatalogIT {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("signale un fromage absent du catalogue")
     void unknownCheese() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        UnknownCheeseException error = assertThrows(UnknownCheeseException.class,
+                () -> catalog.pricePerKgInCents("comte"));
+
+        assertEquals("Fromage inconnu : comte", error.getMessage());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("échoue quand le fichier du catalogue n'existe pas")
     void missingFile() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        CsvCheeseCatalog missingCatalog = new CsvCheeseCatalog(tempDir.resolve("absent.csv"));
+
+        UncheckedIOException error = assertThrows(UncheckedIOException.class,
+                () -> missingCatalog.pricePerKgInCents("raclette-savoie"));
+
+        assertInstanceOf(NoSuchFileException.class, error.getCause());
     }
 }
